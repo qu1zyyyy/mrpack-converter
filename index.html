@@ -2,115 +2,531 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>mrpack to zip</title>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
-@font-face{font-family:Geist;src:url(https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5.2.5/files/geist-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Geist;src:url(https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5.2.5/files/geist-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-:root{--bg:#0f0f10;--card:#151517;--hov:#1c1c1f;--bd:#26262a;--bd2:#3c3c42;--tx:#ececef;--mu:#85858d;--er:#d9777f;--ok:#8cc49d}
-*{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--tx);font-family:Geist,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-main{width:100%;max-width:410px}
-h1{font-size:14px;font-weight:500;letter-spacing:-.01em;margin:0 0 12px 2px}
-section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px;transition:border-color .2s ease}
-.drop{display:grid;place-items:center;gap:6px;min-height:160px;padding:24px;border:1px dashed var(--bd2);border-radius:8px;text-align:center;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
-.drop:hover,.drop.over{background:var(--hov);border-color:var(--mu);transform:translateY(-1px)}
-.drop:active{transform:scale(.99)}
-.drop svg{width:20px;height:20px;color:var(--mu);transition:transform .2s ease,color .2s ease}
-.drop:hover svg,.drop.over svg{color:var(--tx);transform:translateY(-2px)}
-.drop strong{font-size:13px;font-weight:500}
-.drop small{font-size:12px;color:var(--mu)}
-.h{display:none!important}
-.fade{animation:in .28s cubic-bezier(.2,.8,.2,1) both}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.meta{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
-.t{font-size:13px;font-weight:500;word-break:break-word}
-.s{font-size:12px;color:var(--mu);margin-top:2px}
-.b{font-size:11px;color:var(--mu);border:1px solid var(--bd);border-radius:4px;padding:2px 6px;white-space:nowrap}
-.r{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-top:12px;font-variant-numeric:tabular-nums}
-.r b{color:var(--tx);font-weight:500}
-.tr{height:3px;background:var(--bd);border-radius:99px;overflow:hidden;margin-top:8px}
-.fl{height:100%;width:0;background:#d4d4d8;transition:width .25s cubic-bezier(.2,.8,.2,1)}
-.n{margin-top:12px;font-size:12px;line-height:1.4;color:var(--mu)}
-.n.e{color:var(--er)}
-.n.o{color:var(--ok)}
-.a{display:flex;gap:8px;margin-top:16px}
-button{font:500 12px/1 Geist,sans-serif;border-radius:6px;padding:10px 14px;cursor:pointer;transition:opacity .15s,background .15s,border-color .15s,transform .15s}
-button:active:not(:disabled){transform:scale(.98)}
-button:disabled{opacity:.45;cursor:not-allowed}
-.p{flex:1;background:var(--tx);color:var(--bg);border:1px solid var(--tx)}
-.p:hover:not(:disabled){opacity:.9}
-.g{background:transparent;color:var(--mu);border:1px solid var(--bd)}
-.g:hover:not(:disabled){color:var(--tx);border-color:var(--bd2)}
+@font-face {
+  font-family: "Geist";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5.2.5/files/geist-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5.2.5/files/geist-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0f0f10;
+  --surface: #151517;
+  --surface-hover: #1b1b1e;
+  --border: #26262a;
+  --border-strong: #3c3c42;
+  --text: #ececef;
+  --muted: #85858d;
+  --bar: #d4d4d8;
+  --danger: #d9777f;
+  --ok: #8cc49d;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 420px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding: 0 2px;
+}
+
+.head h1 {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.head span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 168px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  padding: 24px;
+}
+
+.drop:hover,
+.drop.over {
+  background: var(--surface-hover);
+  border-color: var(--muted);
+}
+
+.drop svg {
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.drop strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.drop small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.meta-title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.meta-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.badge {
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.row b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.prog {
+  margin-top: 16px;
+}
+
+.track {
+  width: 100%;
+  height: 3px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.fill {
+  height: 100%;
+  width: 0%;
+  background: var(--bar);
+  transition: width 0.2s ease;
+}
+
+.note {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.note.err {
+  color: var(--danger);
+}
+
+.note.ok {
+  color: var(--ok);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+button {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 9px 14px;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  flex: 1;
+  background: var(--text);
+  color: var(--bg);
+  border: 1px solid var(--text);
+}
+
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
 </style>
 </head>
 <body>
-<main>
-<h1>.mrpack → .zip</h1>
-<section>
-<input id="f" type="file" accept=".mrpack" class="h">
-<div id="d" class="drop fade" role="button" tabindex="0">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-<strong>Drop .mrpack file</strong>
-<small>or click to browse</small>
-</div>
-<div id="pn" class="h fade">
-<div class="meta"><div><div id="nm" class="t"></div><div id="fn" class="s"></div></div><span id="vr" class="b"></span></div>
-<div class="r"><span>Files to fetch</span><b id="cnt">0</b></div>
-<div id="pg" class="h fade"><div class="r"><span id="st">Preparing</span><b id="pc">0%</b></div><div class="tr"><div id="fl" class="fl"></div></div></div>
-<div id="nt" class="n h fade"></div>
-<div class="a"><button id="go" class="p" type="button">Convert to .zip</button><button id="rs" class="g" type="button">Reset</button></div>
-</div>
-<div id="er" class="n e h fade"></div>
-</section>
+<main class="wrap">
+  <div class="head">
+    <h1>.mrpack → .zip</h1>
+  </div>
+
+  <section class="card">
+    <input id="picker" type="file" accept=".mrpack" class="hidden">
+
+    <div id="drop" class="drop" role="button" tabindex="0" aria-label="Select mrpack file">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 16V4m0 0L8 8m4-4l4 4"/>
+        <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+      </svg>
+      <strong>Drop .mrpack file</strong>
+      <small>or click to browse</small>
+    </div>
+
+    <div id="panel" class="hidden">
+      <div class="meta">
+        <div>
+          <div id="packName" class="meta-title"></div>
+          <div id="fileName" class="meta-sub"></div>
+        </div>
+        <span id="packVer" class="badge"></span>
+      </div>
+
+      <div class="row">
+        <span>Files to fetch</span>
+        <b id="fileCount">0</b>
+      </div>
+
+      <div id="prog" class="prog hidden">
+        <div class="row" style="margin-top:0">
+          <span id="status">Preparing</span>
+          <b id="pct">0%</b>
+        </div>
+        <div class="track">
+          <div id="fill" class="fill"></div>
+        </div>
+      </div>
+
+      <div id="note" class="note hidden"></div>
+
+      <div class="actions">
+        <button id="runBtn" class="btn-primary" type="button">Convert to .zip</button>
+        <button id="resetBtn" class="btn-ghost" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div id="err" class="note err hidden"></div>
+  </section>
 </main>
+
 <script>
-(()=>{
-const $=id=>document.getElementById(id),[f,d,pn,nm,fn,vr,cnt,pg,st,pc,fl,nt,er,go,rs]=["f","d","pn","nm","fn","vr","cnt","pg","st","pc","fl","nt","er","go","rs"].map($);
-let src,idx,base="modpack",busy=0;
-const bar=(v,l)=>{const n=Math.max(0,Math.min(100,Math.round(v)));fl.style.width=n+"%";pc.textContent=n+"%";if(l)st.textContent=l};
-const msg=(el,t,c)=>{el.textContent=t;el.className=c;el.classList.remove("h")};
-const reset=()=>{if(busy)return;src=idx=null;f.value="";[er,nt,pg,pn].forEach(e=>e.classList.add("h"));d.classList.remove("h");go.textContent="Convert to .zip";rs.textContent="Reset";go.disabled=0;bar(0,"Preparing")};
-const load=async file=>{
-er.classList.add("h");if(!file)return;
-if(!/\.mrpack$/i.test(file.name))return msg(er,"File must have a .mrpack extension.","n e fade");
-try{
-const z=await JSZip.loadAsync(file),e=z.file("modrinth.index.json");
-if(!e)return msg(er,"Missing modrinth.index.json in archive.","n e fade");
-const data=JSON.parse(await e.async("string"));
-if(!Array.isArray(data.files))return msg(er,"Invalid modrinth.index.json structure.","n e fade");
-src=z;idx=data;base=file.name.replace(/\.mrpack$/i,"");
-nm.textContent=data.name||base;fn.textContent=file.name;vr.textContent=data.versionId||"1.0";cnt.textContent=data.files.length;
-d.classList.add("h");[pg,nt].forEach(x=>x.classList.add("h"));pn.classList.remove("h");go.textContent="Convert to .zip";rs.textContent="Reset";go.disabled=0;
-}catch{msg(er,"Could not read archive. File may be corrupted.","n e fade")}
-};
-const run=async()=>{
-if(!src||!idx||busy)return;busy=1;go.disabled=rs.disabled=1;nt.classList.add("h");pg.classList.remove("h");bar(0,"Copying overrides");
-try{
-const out=new JSZip(),ov=[];
-src.forEach((p,e)=>{if(e.dir)return;if(p.startsWith("overrides/"))ov.push([e,p.slice(10)]);else if(p.startsWith("client-overrides/"))ov.push([e,p.slice(17)])});
-for(const [e,t] of ov)if(t)out.file(t,await e.async("uint8array"));
-bar(8,"Downloading files");
-const list=idx.files,tot=list.length;let done=0,skip=0;
-for(let i=0;i<tot;i+=5)await Promise.all(list.slice(i,i+5).map(async it=>{
-const u=Array.isArray(it.downloads)?it.downloads[0]:null;
-if(!u||!it.path)skip++;else try{const r=await fetch(u);if(!r.ok)throw 0;out.file(it.path,await r.arrayBuffer())}catch{skip++}
-bar(8+(++done/Math.max(tot,1))*78,`Downloading ${done}/${tot}`);
-}));
-bar(88,"Packing zip");
-const blob=await out.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:5}},m=>bar(88+m.percent*.12,"Packing zip"));
-const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=base+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4e3);
-bar(100,"Done");msg(nt,skip?`Saved ${base}.zip. Skipped ${skip} of ${tot} files (network or CORS).`:`Saved ${base}.zip with all ${tot} files.`,skip?"n fade":"n o fade");
-go.textContent="Download again";rs.textContent="Convert another";
-}catch{msg(nt,"Failed to build output archive.","n e fade")}finally{busy=0;go.disabled=rs.disabled=0}
-};
-d.onclick=()=>f.click();d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f.click()}};
-f.onchange=e=>load(e.target.files[0]);
-["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
-["dragleave","drop"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.remove("over")}));
-d.addEventListener("drop",e=>{if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])});
-go.onclick=run;rs.onclick=reset;
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const picker = $("picker");
+  const drop = $("drop");
+  const panel = $("panel");
+  const packName = $("packName");
+  const fileName = $("fileName");
+  const packVer = $("packVer");
+  const fileCount = $("fileCount");
+  const prog = $("prog");
+  const status = $("status");
+  const pct = $("pct");
+  const fill = $("fill");
+  const note = $("note");
+  const err = $("err");
+  const runBtn = $("runBtn");
+  const resetBtn = $("resetBtn");
+
+  let srcZip = null;
+  let index = null;
+  let baseName = "modpack";
+  let busy = false;
+
+  const setBar = (value, label) => {
+    const n = Math.max(0, Math.min(100, Math.round(value)));
+    fill.style.width = n + "%";
+    pct.textContent = n + "%";
+    if (label) status.textContent = label;
+  };
+
+  const showErr = (msg) => {
+    err.textContent = msg;
+    err.classList.remove("hidden");
+  };
+
+  const clearErr = () => {
+    err.textContent = "";
+    err.classList.add("hidden");
+  };
+
+  const showNote = (msg, kind = "") => {
+    note.textContent = msg;
+    note.className = kind ? "note " + kind : "note";
+  };
+
+  const reset = () => {
+    if (busy) return;
+    srcZip = null;
+    index = null;
+    picker.value = "";
+    clearErr();
+    note.classList.add("hidden");
+    prog.classList.add("hidden");
+    panel.classList.add("hidden");
+    drop.classList.remove("hidden");
+    runBtn.textContent = "Convert to .zip";
+    runBtn.disabled = false;
+    setBar(0, "Preparing");
+  };
+
+  const loadFile = async (file) => {
+    clearErr();
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".mrpack")) {
+      showErr("File must have a .mrpack extension.");
+      return;
+    }
+
+    try {
+      const zip = await JSZip.loadAsync(file);
+      const entry = zip.file("modrinth.index.json");
+      if (!entry) {
+        showErr("Missing modrinth.index.json in archive.");
+        return;
+      }
+
+      const data = JSON.parse(await entry.async("string"));
+      if (!Array.isArray(data.files)) {
+        showErr("Invalid modrinth.index.json structure.");
+        return;
+      }
+
+      srcZip = zip;
+      index = data;
+      baseName = file.name.replace(/\.mrpack$/i, "");
+
+      packName.textContent = data.name || baseName;
+      packVer.textContent = data.versionId || "1.0";
+      fileName.textContent = file.name;
+      fileCount.textContent = data.files.length;
+
+      drop.classList.add("hidden");
+      panel.classList.remove("hidden");
+      prog.classList.add("hidden");
+      note.classList.add("hidden");
+      runBtn.textContent = "Convert to .zip";
+      runBtn.disabled = false;
+    } catch {
+      showErr("Could not read archive. File may be corrupted.");
+    }
+  };
+
+  const convert = async () => {
+    if (!srcZip || !index || busy) return;
+    busy = true;
+    runBtn.disabled = true;
+    resetBtn.disabled = true;
+    note.classList.add("hidden");
+    prog.classList.remove("hidden");
+    setBar(0, "Copying overrides");
+
+    try {
+      const out = new JSZip();
+      const overrides = [];
+
+      srcZip.forEach((rel, entry) => {
+        if (entry.dir) return;
+        if (rel.startsWith("overrides/")) {
+          overrides.push([entry, rel.slice(10)]);
+        } else if (rel.startsWith("client-overrides/")) {
+          overrides.push([entry, rel.slice(17)]);
+        }
+      });
+
+      for (const [entry, target] of overrides) {
+        if (!target) continue;
+        out.file(target, await entry.async("uint8array"));
+      }
+
+      setBar(8, "Downloading files");
+
+      const files = index.files;
+      const total = files.length;
+      const batchSize = 5;
+      let done = 0;
+      let skipped = 0;
+
+      for (let i = 0; i < total; i += batchSize) {
+        const chunk = files.slice(i, i + batchSize);
+        await Promise.all(chunk.map(async (item) => {
+          const url = Array.isArray(item.downloads) ? item.downloads[0] : null;
+          if (!url || !item.path) {
+            skipped++;
+          } else {
+            try {
+              const res = await fetch(url);
+              if (!res.ok) throw new Error(res.status);
+              out.file(item.path, await res.arrayBuffer());
+            } catch {
+              skipped++;
+            }
+          }
+          done++;
+          setBar(8 + (done / Math.max(total, 1)) * 78, `Downloading ${done}/${total}`);
+        }));
+      }
+
+      setBar(88, "Packing zip");
+      const blob = await out.generateAsync(
+        { type: "blob", compression: "DEFLATE", compressionOptions: { level: 5 } },
+        (m) => setBar(88 + m.percent * 0.12, "Packing zip")
+      );
+
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = `${baseName}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 4000);
+
+      setBar(100, "Done");
+      if (skipped > 0) {
+        showNote(`Saved ${baseName}.zip. Skipped ${skipped} of ${total} files (network or CORS).`);
+      } else {
+        showNote(`Saved ${baseName}.zip with all ${total} files.`, "ok");
+      }
+
+      runBtn.textContent = "Download again";
+      resetBtn.textContent = "Convert another";
+    } catch {
+      showNote("Failed to build output archive.", "err");
+    } finally {
+      busy = false;
+      runBtn.disabled = false;
+      resetBtn.disabled = false;
+    }
+  };
+
+  drop.addEventListener("click", () => picker.click());
+  drop.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      picker.click();
+    }
+  });
+  picker.addEventListener("change", (e) => loadFile(e.target.files[0]));
+
+  ["dragenter", "dragover"].forEach((ev) => {
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.add("over");
+    });
+  });
+
+  ["dragleave", "drop"].forEach((ev) => {
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.remove("over");
+    });
+  });
+
+  drop.addEventListener("drop", (e) => {
+    if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
+  });
+
+  runBtn.addEventListener("click", convert);
+  resetBtn.addEventListener("click", reset);
 })();
 </script>
 </body>
